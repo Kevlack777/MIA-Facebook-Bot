@@ -1,0 +1,278 @@
+================================================================================
+                    MIA-FACEBOOK-BOT - ANTIGRAVITY SPECS
+================================================================================
+
+PROJECT OVERVIEW
+================================================================================
+Automated Facebook posting bot that publishes a single product across multiple
+Facebook groups and Marketplace at scheduled times. Includes auto-detection of
+joined groups, exclusion management, intelligent Marketplace monitoring, and
+detailed analytics reporting.
+
+CORE REQUIREMENTS
+================================================================================
+
+1. SINGLE PRODUCT PUBLISHING
+   - One fixed product (no database)
+   - Same product posted to all channels (groups + marketplace)
+   - Fixed description (editable via dashboard)
+   - Multiple images from /img folder with "principal" image first
+
+2. IMAGE HANDLING
+   - Source: /img folder (local directory)
+   - Mandatory: One image named "principal" (loads first)
+   - Additional: Any number of images (order irrelevant)
+   - Supported formats: JPG, PNG, WebP
+   - Upload sequence: principal image FIRST, then others in any order
+
+3. SCHEDULED POSTING TIMES (Daily)
+   07:00 (7:00 AM)
+   09:00 (9:00 AM)
+   13:00 (1:00 PM)
+   15:00 (3:00 PM)
+   16:00 (4:00 PM)
+   18:00 (6:00 PM)
+   21:00 (9:00 PM)
+   23:00 (11:00 PM)
+
+   Total: 8 publications per day
+
+FACEBOOK INTEGRATION
+================================================================================
+
+1. AUTHENTICATION
+   Email: kevinluna290304@gmail.com
+   Password: 55452933KeLp77!!
+   Method: Browser automation (Pyppeteer/Selenium)
+   Chrome Profile: Use persistent login
+
+2. AUTO-DETECTION OF GROUPS
+   - On each bot start: Crawl and list ALL groups user is member of
+   - Store in local JSON (dynamic, updates each run)
+   - Each group has: name, link, member count (if available)
+   - User can then exclude specific groups from dashboard
+
+3. GROUP EXCLUSION LOGIC
+   - Excluded groups = NO publications sent there
+   - Exclusion list stored in config/excluded_groups.json
+   - User can add/remove via dashboard UI
+   - Example: Personal groups, corporate groups, inactive groups
+
+4. MARKETPLACE SPECIAL HANDLING
+   Facebook often restricts/deletes Marketplace listings (flags as illegal)
+   
+   WORKFLOW:
+   a) Bot publishes to Marketplace at each scheduled time
+   b) Bot monitors: If Facebook DELETES or MARKS ILLEGAL
+   c) Detection triggers: 
+      - Stop all future Marketplace publications immediately
+      - Continue publishing to groups normally
+      - Send alert to Telegram with timestamp
+   d) User can manually toggle Marketplace ON/OFF from dashboard
+   e) Dashboard shows: "Marketplace Status" (Active/Disabled)
+
+TELEGRAM INTEGRATION
+================================================================================
+
+1. REDIRECT LINK IN POSTS
+   Every publication includes:
+   "For inquiries: https://t.me/venta_disney_bot"
+   (Clickable link that directs users to Telegram bot)
+
+2. DAILY REPORTING
+   Send summary to Telegram (User ID: 1248770237, @Kevlack)
+   
+   REPORT FORMAT (Daily, after 23:00 publication):
+   
+   ===== MIA BOT - DAILY REPORT =====
+   Date: YYYY-MM-DD
+   
+   GROUPS PUBLISHED: X/Y groups
+   (Y = total groups, X = successful publications)
+   
+   MARKETPLACE: Active / Disabled
+   Status: Uploaded / Deleted at [HH:MM]
+   
+   HOURLY ANALYTICS:
+   
+   07:00
+   - Groups: 5 reactions, 2 comments
+   - Reactions: 👍(3) ❤️(1) 😂(1)
+   - Comments: 2 (tracked)
+   
+   09:00
+   - Groups: 8 reactions, 5 comments
+   - Reactions: 👍(5) ❤️(2) 😮(1)
+   - Comments: 5 (tracked)
+   
+   [... repeat for each of 8 time slots ...]
+   
+   23:00
+   - Groups: 12 reactions, 8 comments
+   - Reactions: 👍(7) ❤️(3) 😂(2)
+   - Comments: 8 (tracked)
+   
+   SUMMARY:
+   Total Reactions Today: XX
+   Total Comments Today: XX
+   Most Engaged Group: [Group Name]
+   
+   [END REPORT]
+
+3. ALERT: MARKETPLACE STATUS CHANGE
+   If Facebook starts deleting Marketplace posts:
+   
+   MARKETPLACE ALERT
+   Post ID: [ID]
+   Status: DELETED by Facebook
+   Time: HH:MM
+   Reason: Marked as illegal content
+   Action: Marketplace auto-disabled
+   Groups still publishing: YES
+   
+   Sent immediately when detected.
+
+WEB DASHBOARD (Control Panel)
+================================================================================
+
+1. HOMEPAGE - QUICK STATUS
+   - Current time
+   - Next scheduled publication (time + product name)
+   - Marketplace toggle switch (Active/Disabled)
+   - Pause/Resume bot button
+   - Last publication status
+
+2. GROUPS MANAGEMENT TAB
+   - List all detected groups
+   - For each group: name, member count, exclude checkbox
+   - Search/filter by group name
+   - Save exclusions button
+
+3. PRODUCT SETTINGS TAB
+   - Product name (editable)
+   - Product description (editable, long text field)
+   - Product price (editable)
+   - Images preview (shows principal first, then others)
+   - Save changes button
+
+4. MARKETPLACE CONTROL TAB
+   - Toggle: Marketplace ON/OFF (manual control)
+   - Status: Active / Disabled
+   - Last upload time (if applicable)
+   - Delete time (if flagged)
+   - History log (last 10 Marketplace posts)
+
+5. SCHEDULE SETTINGS TAB
+   - List all 8 scheduled times
+   - Option to enable/disable individual times
+   - Add custom time (optional future feature)
+   - Save schedule button
+
+6. LOGS & REPORTS TAB
+   - Live logs (last 50 actions)
+   - Generate daily report (manual)
+   - Download report as PDF/TXT
+   - View last Telegram alerts
+
+7. TELEGRAM SETTINGS TAB
+   - User ID: 1248770237 (display only)
+   - Username: @Kevlack (display only)
+   - Test connection button
+   - Enable/disable Telegram notifications toggle
+
+TECHNICAL ARCHITECTURE
+================================================================================
+
+core/
+├── facebook_bot.py
+│   └── Main automation logic
+│   └── Group detection & crawling
+│   └── Image upload handling (principal first, then others)
+│   └── Marketplace monitoring for deleted posts
+│
+├── group_poster.py
+│   └── Post to each group
+│   └── Track reactions & comments
+│
+├── marketplace_poster.py
+│   └── Post to Marketplace
+│   └── Monitor deletion status
+│
+└── telegram_reporter.py
+    └── Send daily reports
+    └── Send alerts on Marketplace issues
+
+scheduler/
+└── task_scheduler.py
+    └── Run publications at 7am, 9am, 1pm, 3pm, 4pm, 6pm, 9pm, 11pm
+    └── Track reactions/comments each hour
+    └── Compile daily report
+
+web/
+├── app.py (Flask)
+│   └── Dashboard routes
+│   └── API endpoints for control
+│
+└── templates/
+    ├── index.html (homepage)
+    ├── groups.html (group management)
+    ├── product.html (product settings)
+    ├── marketplace.html (marketplace control)
+    ├── schedule.html (schedule settings)
+    ├── logs.html (logs & reports)
+    └── telegram.html (telegram settings)
+
+config/
+├── settings.json
+│   └── Facebook credentials (email, password)
+│   └── Scheduled times
+│   └── Product info (name, description, price)
+│   └── Telegram ID (1248770237)
+│   └── Image folder path (/img)
+│
+└── excluded_groups.json
+    └── List of groups to exclude from publishing
+
+img/
+├── principal (image)
+├── image2.jpg
+├── image3.png
+└── [additional images]
+
+data/
+└── daily_reports.json (archive of all reports)
+
+DATABASE
+================================================================================
+Local JSON files (no external DB):
+- detected_groups.json (list of all groups, updated each run)
+- excluded_groups.json (user's excluded groups)
+- publication_history.json (timestamp, group, reactions, comments, status)
+- marketplace_history.json (upload time, deletion time, status)
+
+EXPECTED OUTPUT
+================================================================================
+
+CONSOLE LOGS (Each publication):
+[07:00] Starting publication...
+[07:00] Detected groups: 12 (Excluded: 2, Publishing: 10)
+[07:00] Uploading images (principal first)...
+[07:00] Group 1: "Gaming Community" - Posted
+[07:00] Group 2: "Local Marketplace" - Posted
+[07:00] Group 3: "Personal Group" - Skipped (excluded)
+...
+[07:00] Marketplace - Posted (ID: 123456)
+[07:00] Publication complete. Next: 09:00
+
+DASHBOARD STATUS:
+- Groups published: 10/12
+- Marketplace: Active
+- Next publication: 09:00 AM (2 hours 15 minutes)
+- Last update: 07:00 AM
+
+TELEGRAM REPORT (Daily at 23:30):
+[Shows detailed hourly breakdown with reaction counts, comment counts, and Marketplace status]
+
+================================================================================
+                              END OF SPECS
+================================================================================ 
